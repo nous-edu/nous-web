@@ -1,2 +1,21 @@
-*            @rumbo-edu/node
-/.github/    @rumbo-edu/maintainers
+# Dueños por carpeta (ver nous-docs/04-equipo-y-responsabilidades.md).
+*                                   @rumbo-edu/node
+
+# ND-1 · Portal del estudiante y sistema de diseño
+/src/shared/                        @rodriguezvjhona-droid
+/src/features/auth/                 @rodriguezvjhona-droid
+/src/features/search/               @rodriguezvjhona-droid
+/src/features/programs/             @rodriguezvjhona-droid
+/src/features/universities/         @rodriguezvjhona-droid
+/src/features/favorites/            @rodriguezvjhona-droid
+/src/features/vocational-test/      @rodriguezvjhona-droid
+/src/app/(public)/                  @rodriguezvjhona-droid
+
+# LP · Portal de universidades y admin
+/src/features/university-portal/    @leonardo-200224
+/src/features/admin/                @leonardo-200224
+/src/app/universidad/               @leonardo-200224
+/src/app/admin/                     @leonardo-200224
+/next.config.*                      @leonardo-200224
+
+/.github/                           @rumbo-edu/maintainers
