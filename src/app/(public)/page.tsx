@@ -7,6 +7,14 @@ const CIUDADES_EJEMPLO = [
   { label: "Bogotá", value: "bogota" },
   { label: "Cali", value: "cali" },
   { label: "Barranquilla", value: "barranquilla" },
+  { label: "Bucaramanga", value: "Bucaramanga" },
+  { label: "Manizales", value: "Manizales" },
+  { label: "Cartagena", value: "Cartagena" },
+  { label: "Santa Marta", value: "Santa Marta" },
+  { label: "Montería", value: " Montería" },
+  { label: "Cúcuta", value: "Cúcuta"},
+
+
 ];
 
 const FILTROS_RAPIDOS = [
