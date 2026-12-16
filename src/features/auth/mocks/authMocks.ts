@@ -1,3 +1,7 @@
+import {
+  createUnsignedJwt,
+  DEFAULT_SESSION_TTL_SECONDS,
+} from "@/shared/api/jwt";
 import type {
   BackendErrorPayload,
   LoginPayload,
@@ -6,15 +10,35 @@ import type {
   RegisterStudentResponse,
   RegisterUniversityPayload,
   RegisterUniversityResponse,
+  UserRole,
 } from "../types";
 
 function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+function buildMockSessionDates() {
+  const nowSeconds = Math.floor(Date.now() / 1000);
+  const exp = nowSeconds + DEFAULT_SESSION_TTL_SECONDS;
+  return {
+    exp,
+    expiresAt: new Date(exp * 1000).toISOString(),
+  };
+}
+
+function resolveMockRole(email: string): UserRole {
+  if (email.startsWith("admin@")) {
+    return "Admin";
+  }
+  if (email.includes("universidad") || email.includes(".edu")) {
+    return "University";
+  }
+  return "Student";
+}
+
 /**
- * Simula POST /api/auth/login mientras se integra el cliente HTTP (#6) y nous-api-core#6.
- * Usa `error@nous.edu.co` para probar la respuesta de error del backend.
+ * Simula POST /api/auth/login cuando NEXT_PUBLIC_USE_MOCKS=true.
+ * Usa `error@nous.edu.co` para probar error 401 y `admin@nous.edu.co` para rol Admin.
  */
 export async function mockLogin(payload: LoginPayload): Promise<LoginResponse> {
   await delay(350);
@@ -30,15 +54,32 @@ export async function mockLogin(payload: LoginPayload): Promise<LoginResponse> {
     throw backendError;
   }
 
-  const isUniversity = email.includes("universidad") || email.includes(".edu");
+  const role = resolveMockRole(email);
+  const fullName =
+    role === "Admin"
+      ? "Administrador Nous"
+      : role === "University"
+        ? "María Camila Orozco"
+        : "Valentina Mejía";
+  const id = "8d3a9c12-4b78-4c1a-9f11-0f45e12a9011";
+  const { exp, expiresAt } = buildMockSessionDates();
 
   return {
-    token: "mock-jwt-hs256-session",
-    user: {
-      id: "8d3a9c12-4b78-4c1a-9f11-0f45e12a9011",
+    token: createUnsignedJwt({
+      iss: "nous-api-core",
+      sub: id,
       email,
-      fullName: isUniversity ? "María Camila Orozco" : "Valentina Mejía",
-      role: isUniversity ? "University" : "Student",
+      fullName,
+      role,
+      city: "Medellín",
+      exp,
+    }),
+    expiresAt,
+    user: {
+      id,
+      email,
+      fullName,
+      role,
       city: "Medellín",
       createdAt: "2026-12-15T18:00:00Z",
     },
@@ -46,7 +87,7 @@ export async function mockLogin(payload: LoginPayload): Promise<LoginResponse> {
 }
 
 /**
- * Simula POST /api/auth/register para estudiantes.
+ * Simula POST /api/auth/register para estudiantes cuando NEXT_PUBLIC_USE_MOCKS=true.
  * Usa `duplicado@correo.com` para probar error de correo existente del backend.
  */
 export async function mockRegisterStudent(
@@ -68,14 +109,28 @@ export async function mockRegisterStudent(
     throw backendError;
   }
 
+  const id = "c4d8e21a-1f92-48a9-8e14-2b7a98f10233";
+  const fullName = payload.fullName.trim();
+  const city = payload.city.trim();
+  const { exp, expiresAt } = buildMockSessionDates();
+
   return {
-    token: "mock-jwt-hs256-student",
-    user: {
-      id: "c4d8e21a-1f92-48a9-8e14-2b7a98f10233",
+    token: createUnsignedJwt({
+      iss: "nous-api-core",
+      sub: id,
       email,
-      fullName: payload.fullName.trim(),
+      fullName,
       role: "Student",
-      city: payload.city.trim(),
+      city,
+      exp,
+    }),
+    expiresAt,
+    user: {
+      id,
+      email,
+      fullName,
+      role: "Student",
+      city,
       createdAt: new Date().toISOString(),
     },
   };

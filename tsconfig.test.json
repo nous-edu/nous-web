@@ -1,0 +1,22 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": "./build/test",
+    "rootDir": ".",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "types": ["node"],
+    "ignoreDeprecations": "6.0",
+    "incremental": false
+  },
+  "include": [
+    "src/shared/config/env.ts",
+    "src/shared/api/jwt.ts",
+    "src/shared/api/httpClient.ts",
+    "src/shared/api/routeGuard.ts",
+    "src/types/**/*.ts",
+    "tests/**/*.ts"
+  ],
+  "exclude": ["node_modules", ".next"]
+}

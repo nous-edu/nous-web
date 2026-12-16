@@ -1,3 +1,4 @@
+export { getCurrentSession, logout } from "./api";
 export { LoginForm } from "./components/LoginForm";
 export { RegisterStudentForm } from "./components/RegisterStudentForm";
 export {
@@ -6,6 +7,7 @@ export {
 } from "./components/RegisterTabs";
 export { RegisterUniversityForm } from "./components/RegisterUniversityForm";
 export type {
+  AuthSessionResult,
   AuthUser,
   LoginPayload,
   LoginResponse,

@@ -1,15 +1,23 @@
 import type { Metadata } from "next";
 import { LoginForm } from "@/features/auth";
+import { sanitizeRedirectPath } from "@/shared/api/routeGuard";
 
 export const metadata: Metadata = {
   title: "Iniciar sesión",
   description: "Accede a tu cuenta de estudiante o universidad en Nous.",
 };
 
+interface LoginPageProps {
+  searchParams: Promise<{ redirect?: string }>;
+}
+
 /**
  * Página pública de inicio de sesión.
  */
-export default function LoginPage() {
+export default async function LoginPage({ searchParams }: LoginPageProps) {
+  const { redirect } = await searchParams;
+  const redirectTo = redirect ? sanitizeRedirectPath(redirect, "") : undefined;
+
   return (
     <section className="bg-mint-50/40 py-12 sm:py-16">
       <div className="mx-auto max-w-md px-4 sm:px-6">
@@ -22,7 +30,7 @@ export default function LoginPage() {
           </p>
         </div>
 
-        <LoginForm />
+        <LoginForm redirectTo={redirectTo || undefined} />
       </div>
     </section>
   );

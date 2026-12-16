@@ -1,4 +1,6 @@
-export type UserRole = "Student" | "University" | "Admin";
+import type { UserRole as SharedUserRole } from "@/types/api";
+
+export type UserRole = SharedUserRole;
 
 export type UniversityType = "Publica" | "Privada";
 
@@ -10,7 +12,24 @@ export interface AuthUser {
   fullName: string;
   role: UserRole;
   city: string;
-  createdAt: string;
+  createdAt?: string;
+}
+
+export interface LoginResponse {
+  token: string;
+  expiresAt?: string;
+  user: AuthUser;
+}
+
+export interface RegisterStudentResponse {
+  token: string;
+  expiresAt?: string;
+  user: AuthUser;
+}
+
+export interface AuthSessionResult {
+  user: AuthUser;
+  expiresAt?: string;
 }
 
 export interface UniversitySummary {
@@ -50,16 +69,6 @@ export interface RegisterUniversityPayload {
   city: string;
   website: string;
   description: string;
-}
-
-export interface LoginResponse {
-  token: string;
-  user: AuthUser;
-}
-
-export interface RegisterStudentResponse {
-  token: string;
-  user: AuthUser;
 }
 
 export interface RegisterUniversityResponse {

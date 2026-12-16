@@ -6,10 +6,14 @@ import { Badge, Button, Card, Input } from "@/shared/ui";
 import { useLoginForm } from "../hooks/useLoginForm";
 import { AuthErrorBanner } from "./AuthErrorBanner";
 
+interface LoginFormProps {
+  redirectTo?: string;
+}
+
 /**
  * Formulario de inicio de sesión para estudiantes, universidades y administradores.
  */
-export function LoginForm() {
+export function LoginForm({ redirectTo }: LoginFormProps) {
   const {
     values,
     fieldErrors,
@@ -18,7 +22,7 @@ export function LoginForm() {
     authenticatedUser,
     updateField,
     handleSubmit,
-  } = useLoginForm();
+  } = useLoginForm({ redirectTo });
   const [mostrarClave, setMostrarClave] = useState(false);
 
   if (authenticatedUser) {
@@ -26,7 +30,7 @@ export function LoginForm() {
       <Card padding="lg" className="space-y-4 text-center">
         <div className="flex justify-center">
           <Badge variant="success" dot>
-            Sesión iniciada (simulada)
+            Sesión iniciada
           </Badge>
         </div>
         <h2 className="text-xl font-bold text-navy-900">
@@ -40,8 +44,7 @@ export function LoginForm() {
           ({authenticatedUser.email}).
         </p>
         <p className="text-xs text-ink-muted">
-          La redirección automática con cookie de sesión se activará al integrar
-          el cliente HTTP (#6).
+          Redirigiendo a tu panel correspondiente...
         </p>
         <div className="flex flex-col gap-2 pt-2 sm:flex-row">
           <Link href="/" className="flex-1">
@@ -51,6 +54,12 @@ export function LoginForm() {
             <Link href="/universidad/dashboard" className="flex-1">
               <Button variant="secondary" fullWidth>
                 Portal universidad
+              </Button>
+            </Link>
+          ) : authenticatedUser.role === "Admin" ? (
+            <Link href="/admin/dashboard" className="flex-1">
+              <Button variant="secondary" fullWidth>
+                Panel administrador
               </Button>
             </Link>
           ) : (
