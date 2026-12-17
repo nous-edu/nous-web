@@ -1,0 +1,23 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": "./build/test",
+    "rootDir": ".",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "types": ["node"],
+    "ignoreDeprecations": "6.0",
+    "incremental": false
+  },
+  "include": [
+    "src/features/auth/types.ts",
+    "src/features/auth/constants.ts",
+    "src/features/auth/validation.ts",
+    "src/features/auth/idempotency.ts",
+    "src/features/auth/mocks/authMocks.ts",
+    "src/features/auth/api.ts",
+    "tests/**/*.ts"
+  ],
+  "exclude": ["node_modules", ".next"]
+}
