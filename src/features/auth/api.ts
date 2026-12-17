@@ -4,6 +4,7 @@ import {
   mockRegisterUniversity,
 } from "./mocks/authMocks";
 import type {
+  AuthRequestOptions,
   BackendErrorPayload,
   LoginPayload,
   LoginResponse,
@@ -12,6 +13,11 @@ import type {
   RegisterUniversityPayload,
   RegisterUniversityResponse,
 } from "./types";
+import {
+  sanitizeLoginPayload,
+  sanitizeStudentPayload,
+  sanitizeUniversityPayload,
+} from "./validation";
 
 /**
  * Error normalizado para respuestas fallidas del backend (ProblemDetails o { error, message }).
@@ -88,7 +94,7 @@ export function parseAuthBackendError(
  */
 export async function login(payload: LoginPayload): Promise<LoginResponse> {
   try {
-    return await mockLogin(payload);
+    return await mockLogin(sanitizeLoginPayload(payload));
   } catch (error) {
     throw parseAuthBackendError(
       error,
@@ -98,14 +104,15 @@ export async function login(payload: LoginPayload): Promise<LoginResponse> {
 }
 
 /**
- * Registra una nueva cuenta de estudiante.
+ * Registra una nueva cuenta de estudiante con llave de idempotencia.
  * TODO(#6): reemplazar mockRegisterStudent por httpClient.post<RegisterStudentResponse>("/api/auth/register").
  */
 export async function registerStudent(
   payload: RegisterStudentPayload,
+  options: AuthRequestOptions = {},
 ): Promise<RegisterStudentResponse> {
   try {
-    return await mockRegisterStudent(payload);
+    return await mockRegisterStudent(sanitizeStudentPayload(payload), options);
   } catch (error) {
     throw parseAuthBackendError(
       error,
@@ -115,14 +122,18 @@ export async function registerStudent(
 }
 
 /**
- * Registra una nueva universidad (su estado inicial siempre es Pending).
+ * Registra una nueva universidad (su estado inicial siempre es Pending) con idempotencia.
  * TODO(#6): reemplazar mockRegisterUniversity por httpClient.post<RegisterUniversityResponse>("/api/auth/register-university").
  */
 export async function registerUniversity(
   payload: RegisterUniversityPayload,
+  options: AuthRequestOptions = {},
 ): Promise<RegisterUniversityResponse> {
   try {
-    return await mockRegisterUniversity(payload);
+    return await mockRegisterUniversity(
+      sanitizeUniversityPayload(payload),
+      options,
+    );
   } catch (error) {
     throw parseAuthBackendError(
       error,

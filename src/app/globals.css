@@ -23,6 +23,45 @@
     var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 
+@keyframes nous-orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes nous-orb-enter {
+  0% {
+    opacity: 0;
+    transform: scale(0.84);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-nous-orbit {
+  animation: nous-orbit 12s linear infinite;
+}
+
+.animate-nous-orb-enter {
+  animation: nous-orb-enter 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-nous-orbit,
+  .animate-nous-orb-enter {
+    animation: none;
+  }
+}
+
 * {
   box-sizing: border-box;
 }

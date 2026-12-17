@@ -31,7 +31,7 @@ export function useRegisterUniversityForm() {
   >({
     initialValues: INITIAL_VALUES,
     validate: validateRegisterUniversity,
-    submitRequest: registerUniversity,
+    submitRequest: (values, options) => registerUniversity(values, options),
     fallbackErrorMessage:
       "Ocurrió un error inesperado al registrar la institución.",
   });
