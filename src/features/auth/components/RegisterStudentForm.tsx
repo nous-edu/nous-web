@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
 import { Badge, Button, Input, Select } from "@/shared/ui";
 import { CIUDADES_COLOMBIA } from "../constants";
 import { useRegisterStudentForm } from "../hooks/useRegisterStudentForm";
@@ -9,29 +8,6 @@ import { AuthErrorBanner } from "./AuthErrorBanner";
 
 interface RegisterStudentFormProps {
   onSwitchToLogin?: () => void;
-}
-
-function GoogleIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" aria-hidden="true">
-      <path
-        fill="#4285F4"
-        d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47a5.54 5.54 0 01-2.4 3.63v3.01h3.88c2.27-2.09 3.54-5.17 3.54-8.88z"
-      />
-      <path
-        fill="#34A853"
-        d="M12 24c3.24 0 5.95-1.07 7.94-2.91l-3.88-3.01c-1.07.72-2.44 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.96H1.28v3.1A12 12 0 0012 24z"
-      />
-      <path
-        fill="#FBBC05"
-        d="M5.28 14.27a7.2 7.2 0 010-4.54V6.63H1.28a12 12 0 000 10.74l4-3.1z"
-      />
-      <path
-        fill="#EA4335"
-        d="M12 4.77c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 001.28 6.63l4 3.1C6.23 6.88 8.88 4.77 12 4.77z"
-      />
-    </svg>
-  );
 }
 
 /**
@@ -49,7 +25,6 @@ export function RegisterStudentForm({
     updateField,
     handleSubmit,
   } = useRegisterStudentForm();
-  const [avisoGoogle, setAvisoGoogle] = useState(false);
 
   if (registeredUser) {
     return (
@@ -90,22 +65,6 @@ export function RegisterStudentForm({
           Es gratis y toma menos de un minuto.
         </p>
       </div>
-
-      <button
-        type="button"
-        onClick={() => setAvisoGoogle((prev) => !prev)}
-        className="inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2.5 rounded-lg border border-border-subtle bg-surface-card px-4 text-sm font-semibold text-navy-900 transition-colors hover:bg-slate-50"
-      >
-        <GoogleIcon />
-        <span>Continuar con Google</span>
-      </button>
-
-      {avisoGoogle ? (
-        <p className="rounded-lg bg-mint-50 px-3 py-2 text-xs text-navy-900">
-          El registro con Google estará disponible próximamente. Completa tus
-          datos abajo para crear tu cuenta.
-        </p>
-      ) : null}
 
       <div className="flex items-center gap-3 text-xs text-ink-muted">
         <span className="h-px flex-1 bg-border-subtle" />

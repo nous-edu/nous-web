@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { beforeEach, describe, it } from "node:test";
+import { beforeEach, describe, it } from "vitest";
 import {
   AuthApiError,
   registerStudent,
@@ -12,7 +12,7 @@ import {
   validateRegisterUniversity,
 } from "../src/features/auth/validation";
 
-describe("auth idempotency & SQL injection defense", () => {
+describe("auth idempotency & validation", () => {
   beforeEach(() => {
     resetMockRegistrationStore();
   });
@@ -86,42 +86,53 @@ describe("auth idempotency & SQL injection defense", () => {
     );
   });
 
-  it("rechaza payloads con patrones de inyección SQL, XSS o campos inválidos", () => {
-    const sqliLogin = validateLogin({
-      email: "admin@nous.edu.co'; DROP TABLE users;--",
-      password: "Password123!",
+  it("rechaza campos inválidos sin aplicar bloqueos de texto arbitrarios", () => {
+    const login = validateLogin({
+      email: "correo-invalido",
+      password: "123",
     });
-    assert.equal(sqliLogin.valid, false);
-    assert.ok(sqliLogin.errors.email);
+    assert.equal(login.valid, false);
+    assert.ok(login.errors.email);
+    assert.ok(login.errors.password);
 
-    const sqliStudent = validateRegisterStudent({
-      fullName: "Ana' OR '1'='1",
+    const student = validateRegisterStudent({
+      fullName: "Ana Pérez",
       email: "ana@correo.com",
       city: "Ciudad Inventada",
       password: "Password123!",
       confirmPassword: "Password123!",
       acceptTerms: false,
     });
-    assert.equal(sqliStudent.valid, false);
-    assert.ok(sqliStudent.errors.fullName);
-    assert.ok(sqliStudent.errors.city);
-    assert.ok(sqliStudent.errors.acceptTerms);
+    assert.equal(student.valid, false);
+    assert.ok(student.errors.city);
+    assert.ok(student.errors.acceptTerms);
 
-    const xssUni = validateRegisterUniversity({
-      fullName: "Responsable <script>alert(1)</script>",
+    const invalidUni = validateRegisterUniversity({
+      fullName: "Responsable",
       email: "uni@correo.edu.co",
       password: "Password123!",
       confirmPassword: "Password123!",
-      name: "Universidad UNION SELECT * FROM users",
+      name: "Universidad Ejemplo",
       nit: "890980040-1",
       type: "Privada",
       city: "Medellín",
       website: "https://user:pass@uni.edu.co",
       description: "Normal",
     });
-    assert.equal(xssUni.valid, false);
-    assert.ok(xssUni.errors.fullName);
-    assert.ok(xssUni.errors.name);
-    assert.ok(xssUni.errors.website);
+    assert.equal(invalidUni.valid, false);
+    assert.ok(invalidUni.errors.website);
+  });
+
+  it("permite nombres legítimos con apóstrofe", () => {
+    const result = validateRegisterStudent({
+      fullName: "O'Connor Pérez",
+      email: "oconnor@correo.com",
+      city: "Medellín",
+      password: "Password123!",
+      confirmPassword: "Password123!",
+      acceptTerms: true,
+    });
+
+    assert.equal(result.valid, true);
   });
 });

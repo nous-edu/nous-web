@@ -14,6 +14,7 @@ interface UseValidatedAuthFormOptions<TValues, TResponse> {
     options: AuthRequestOptions,
   ) => Promise<TResponse>;
   fallbackErrorMessage: string;
+  onSuccess?: (response: TResponse) => void;
 }
 
 /**
@@ -25,6 +26,7 @@ export function useValidatedAuthForm<TValues extends object, TResponse>({
   validate,
   submitRequest,
   fallbackErrorMessage,
+  onSuccess,
 }: UseValidatedAuthFormOptions<TValues, TResponse>) {
   const [values, setValues] = useState<TValues>(initialValues);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors<TValues>>({});
@@ -64,6 +66,7 @@ export function useValidatedAuthForm<TValues extends object, TResponse>({
         idempotencyKey: idempotencyKeyRef.current,
       });
       setResult(response);
+      onSuccess?.(response);
     } catch (error) {
       if (error instanceof AuthApiError) {
         setBackendError(error.message);
