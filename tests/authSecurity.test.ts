@@ -122,4 +122,17 @@ describe("auth idempotency & validation", () => {
     assert.equal(invalidUni.valid, false);
     assert.ok(invalidUni.errors.website);
   });
+
+  it("permite nombres legítimos con apóstrofe", () => {
+    const result = validateRegisterStudent({
+      fullName: "O'Connor Pérez",
+      email: "oconnor@correo.com",
+      city: "Medellín",
+      password: "Password123!",
+      confirmPassword: "Password123!",
+      acceptTerms: true,
+    });
+
+    assert.equal(result.valid, true);
+  });
 });

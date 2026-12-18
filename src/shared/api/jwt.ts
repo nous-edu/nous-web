@@ -139,7 +139,7 @@ export async function verifyJwtPayload(
     const { payload } = await jwtVerify(
       token,
       new TextEncoder().encode(jwtSecret),
-      { algorithms: ["HS256"] },
+      { algorithms: ["HS256"], issuer: "nous-api-core" },
     );
     return payload as JwtClaims;
   } catch {

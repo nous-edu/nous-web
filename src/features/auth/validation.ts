@@ -16,10 +16,6 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const NIT_REGEX = /^[0-9]{7,12}(-[0-9])?$/;
 const CONTROL_CHARS_REGEX = /[\u0000-\u001F\u007F]/g;
 
-/**
- * Detecta patrones típicos de inyección SQL o etiquetas HTML/script en entradas de texto.
- * La protección principal en BD vive en EF Core/JPA parametrizados; esto añade defensa en profundidad.
- */
 const ALLOWED_CITIES = new Set(CIUDADES_COLOMBIA.map((item) => item.value));
 const ALLOWED_TYPES = new Set(TIPOS_INSTITUCION.map((item) => item.value));
 

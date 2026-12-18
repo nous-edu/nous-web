@@ -17,6 +17,7 @@ const sessionClaims = {
 async function signedToken() {
   return new SignJWT(sessionClaims)
     .setProtectedHeader({ alg: "HS256" })
+    .setIssuer("nous-api-core")
     .setExpirationTime("5m")
     .sign(secretKey);
 }
@@ -59,6 +60,22 @@ describe("verifySessionUserFromToken", () => {
       .setProtectedHeader({ alg: "HS256" })
       .setExpirationTime("5m")
       .sign(wrongKey);
+
+    await expect(
+      verifySessionUserFromToken(token, {
+        jwtSecret: secret,
+        useMocks: false,
+        isProduction: false,
+      }),
+    ).resolves.toBeNull();
+  });
+
+  it("rechaza un JWT firmado con un issuer diferente", async () => {
+    const token = await new SignJWT(sessionClaims)
+      .setProtectedHeader({ alg: "HS256" })
+      .setIssuer("otro-emisor")
+      .setExpirationTime("5m")
+      .sign(secretKey);
 
     await expect(
       verifySessionUserFromToken(token, {
