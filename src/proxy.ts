@@ -1,16 +1,17 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE_NAME } from "./shared/api/jwt";
 import { evaluateRouteAccess } from "./shared/api/routeGuard";
+import { verifySessionUserFromToken } from "./shared/api/sessionVerifier";
 
-/**
- * Protege las rutas privadas (/universidad/* y /admin/*) validando el JWT en cookie httpOnly.
- */
-export function proxy(request: NextRequest) {
+/** Protege rutas privadas verificando la firma del JWT antes de leer sus claims. */
+export async function proxy(request: NextRequest) {
   const token = request.cookies.get(SESSION_COOKIE_NAME)?.value;
+  const user = await verifySessionUserFromToken(token);
   const decision = evaluateRouteAccess(
     request.nextUrl.pathname,
     request.nextUrl.search,
-    token,
+    user,
+    Boolean(token),
   );
 
   if (decision.action === "allow") {

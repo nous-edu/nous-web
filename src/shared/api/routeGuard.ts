@@ -1,5 +1,4 @@
-import type { UserRole } from "../../types/api";
-import { getSessionUserFromToken } from "./jwt";
+import type { SessionUser, UserRole } from "../../types/api";
 
 const ROLE_ROUTE_RULES: ReadonlyArray<{
   prefix: string;
@@ -47,25 +46,25 @@ export function getRequiredRoleForPath(pathname: string): UserRole | null {
 }
 
 /**
- * Evalúa si una petición puede continuar o debe redirigirse según el rol del JWT.
+ * Evalúa el acceso usando únicamente un usuario que ya validó la firma de su JWT.
  */
 export function evaluateRouteAccess(
   pathname: string,
   search: string,
-  token: string | null | undefined,
+  user: SessionUser | null,
+  hasToken = Boolean(user),
 ): RouteAccessDecision {
   const requiredRole = getRequiredRoleForPath(pathname);
   if (!requiredRole) {
     return { action: "allow" };
   }
 
-  const user = getSessionUserFromToken(token);
   if (!user) {
     const requestedPath = sanitizeRedirectPath(`${pathname}${search}`);
     return {
       action: "redirect",
       destination: `/login?redirect=${encodeURIComponent(requestedPath)}`,
-      clearCookie: Boolean(token),
+      clearCookie: hasToken,
     };
   }
 
