@@ -6,10 +6,16 @@ import { CIUDADES_COLOMBIA } from "../constants";
 import { useRegisterStudentForm } from "../hooks/useRegisterStudentForm";
 import { AuthErrorBanner } from "./AuthErrorBanner";
 
+interface RegisterStudentFormProps {
+  onSwitchToLogin?: () => void;
+}
+
 /**
- * Formulario de registro para nuevos estudiantes.
+ * Formulario de registro para nuevos estudiantes dentro del Pase Nous.
  */
-export function RegisterStudentForm() {
+export function RegisterStudentForm({
+  onSwitchToLogin,
+}: RegisterStudentFormProps) {
   const {
     values,
     fieldErrors,
@@ -50,78 +56,142 @@ export function RegisterStudentForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-4">
-      <AuthErrorBanner message={backendError} />
-
-      <Input
-        name="fullName"
-        label="Nombre completo"
-        placeholder="Ej. Valentina Mejía"
-        autoComplete="name"
-        value={values.fullName}
-        onChange={(e) => updateField("fullName", e.target.value)}
-        error={fieldErrors.fullName}
-      />
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Input
-          name="email"
-          type="email"
-          label="Correo electrónico"
-          placeholder="tucorreo@ejemplo.com"
-          autoComplete="email"
-          value={values.email}
-          onChange={(e) => updateField("email", e.target.value)}
-          error={fieldErrors.email}
-        />
-
-        <Select
-          name="city"
-          label="Ciudad"
-          options={CIUDADES_COLOMBIA}
-          value={values.city}
-          onChange={(e) => updateField("city", e.target.value)}
-          error={fieldErrors.city}
-        />
+    <div className="space-y-4">
+      <div>
+        <h2 className="text-xl font-bold tracking-tight text-navy-900">
+          Crea tu cuenta
+        </h2>
+        <p className="mt-1 text-sm text-ink-secondary">
+          Es gratis y toma menos de un minuto.
+        </p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Input
-          name="password"
-          type="password"
-          label="Contraseña"
-          placeholder="Mínimo 8 caracteres"
-          autoComplete="new-password"
-          value={values.password}
-          onChange={(e) => updateField("password", e.target.value)}
-          error={fieldErrors.password}
-        />
-
-        <Input
-          name="confirmPassword"
-          type="password"
-          label="Confirmar contraseña"
-          placeholder="Repite tu contraseña"
-          autoComplete="new-password"
-          value={values.confirmPassword}
-          onChange={(e) => updateField("confirmPassword", e.target.value)}
-          error={fieldErrors.confirmPassword}
-        />
+      <div className="flex items-center gap-3 text-xs text-ink-muted">
+        <span className="h-px flex-1 bg-border-subtle" />
+        <span>o</span>
+        <span className="h-px flex-1 bg-border-subtle" />
       </div>
 
-      <Button type="submit" fullWidth size="lg" disabled={isSubmitting}>
-        {isSubmitting ? "Creando cuenta..." : "Crear cuenta de estudiante"}
-      </Button>
+      <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
+        <AuthErrorBanner message={backendError} />
 
-      <p className="text-center text-xs text-ink-secondary">
-        ¿Ya tienes cuenta?{" "}
-        <Link
-          href="/login"
-          className="font-semibold text-navy-900 underline-offset-4 hover:underline"
-        >
-          Inicia sesión
-        </Link>
-      </p>
-    </form>
+        <Input
+          name="fullName"
+          label="Nombre completo"
+          placeholder="Tu nombre y apellido"
+          autoComplete="name"
+          value={values.fullName}
+          onChange={(e) => updateField("fullName", e.target.value)}
+          error={fieldErrors.fullName}
+        />
+
+        <div className="grid gap-3.5 sm:grid-cols-2">
+          <Input
+            name="email"
+            type="email"
+            label="Correo electrónico"
+            placeholder="tucorreo@ejemplo.com"
+            autoComplete="email"
+            value={values.email}
+            onChange={(e) => updateField("email", e.target.value)}
+            error={fieldErrors.email}
+          />
+
+          <Select
+            name="city"
+            label="Ciudad"
+            options={CIUDADES_COLOMBIA}
+            value={values.city}
+            onChange={(e) => updateField("city", e.target.value)}
+            error={fieldErrors.city}
+          />
+        </div>
+
+        <div className="grid gap-3.5 sm:grid-cols-2">
+          <Input
+            name="password"
+            type="password"
+            label="Contraseña"
+            placeholder="Mínimo 8 caracteres"
+            autoComplete="new-password"
+            value={values.password}
+            onChange={(e) => updateField("password", e.target.value)}
+            error={fieldErrors.password}
+          />
+
+          <Input
+            name="confirmPassword"
+            type="password"
+            label="Confirmar contraseña"
+            placeholder="Repite tu contraseña"
+            autoComplete="new-password"
+            value={values.confirmPassword}
+            onChange={(e) => updateField("confirmPassword", e.target.value)}
+            error={fieldErrors.confirmPassword}
+          />
+        </div>
+
+        <div className="space-y-1">
+          <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-ink-secondary">
+            <input
+              type="checkbox"
+              name="acceptTerms"
+              checked={values.acceptTerms}
+              onChange={(e) => updateField("acceptTerms", e.target.checked)}
+              className="mt-0.5 h-4 w-4 rounded border-border-subtle accent-navy-900"
+            />
+            <span>
+              Acepto los{" "}
+              <span className="font-medium text-mint-600 underline underline-offset-2">
+                términos de uso
+              </span>{" "}
+              y la{" "}
+              <span className="font-medium text-mint-600 underline underline-offset-2">
+                política de tratamiento de datos
+              </span>
+              .
+            </span>
+          </label>
+          {fieldErrors.acceptTerms ? (
+            <p role="alert" className="text-xs font-medium text-red-600">
+              {fieldErrors.acceptTerms}
+            </p>
+          ) : null}
+        </div>
+
+        <Button type="submit" fullWidth size="lg" disabled={isSubmitting}>
+          {isSubmitting ? "Creando tu cuenta..." : "Crear mi cuenta"}
+        </Button>
+
+        <p className="text-center text-xs text-ink-secondary">
+          ¿Ya tienes cuenta?{" "}
+          {onSwitchToLogin ? (
+            <button
+              type="button"
+              onClick={onSwitchToLogin}
+              className="cursor-pointer font-semibold text-mint-600 underline-offset-4 hover:underline"
+            >
+              Inicia sesión
+            </button>
+          ) : (
+            <Link
+              href="/login"
+              className="font-semibold text-mint-600 underline-offset-4 hover:underline"
+            >
+              Inicia sesión
+            </Link>
+          )}
+        </p>
+
+        <div className="border-t border-border-subtle pt-3 text-center">
+          <Link
+            href="/"
+            className="text-xs font-medium text-ink-secondary transition-colors hover:text-navy-900"
+          >
+            Seguir explorando sin cuenta
+          </Link>
+        </div>
+      </form>
+    </div>
   );
 }

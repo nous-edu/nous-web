@@ -20,13 +20,13 @@ describe("httpClient", () => {
     });
     assert.equal(
       url,
-      "http://localhost:5080/api/programs?city=Medell%C3%ADn&page=1",
+      "/api/proxy/core/api/programs?city=Medell%C3%ADn&page=1",
     );
 
     const recUrl = buildRequestUrl("api/test/questions", {
       service: "recommender",
     });
-    assert.equal(recUrl, "http://localhost:8081/api/test/questions");
+    assert.equal(recUrl, "/api/proxy/recommender/api/test/questions");
 
     const internalUrl = buildRequestUrl("/api/auth/login", { internal: true });
     assert.equal(internalUrl, "/api/auth/login");
@@ -52,7 +52,7 @@ describe("httpClient", () => {
     );
 
     assert.deepEqual(result, { ok: true });
-    assert.equal(capturedUrl, "http://localhost:5080/api/me/favorites");
+    assert.equal(capturedUrl, "/api/proxy/core/api/me/favorites");
     assert.equal(capturedInit?.method, "POST");
     assert.equal(capturedInit?.body, JSON.stringify({ programId: "p-1" }));
 

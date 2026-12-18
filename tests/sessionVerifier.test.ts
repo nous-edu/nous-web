@@ -53,6 +53,22 @@ describe("verifySessionUserFromToken", () => {
     ).resolves.toBeNull();
   });
 
+  it("rechaza un JWT firmado con otra clave", async () => {
+    const wrongKey = createSecretKey(Buffer.from("otra-clave-distinta-de-prueba"));
+    const token = await new SignJWT(sessionClaims)
+      .setProtectedHeader({ alg: "HS256" })
+      .setExpirationTime("5m")
+      .sign(wrongKey);
+
+    await expect(
+      verifySessionUserFromToken(token, {
+        jwtSecret: secret,
+        useMocks: false,
+        isProduction: false,
+      }),
+    ).resolves.toBeNull();
+  });
+
   it("falla de forma segura cuando falta JWT_SECRET", async () => {
     await expect(
       verifySessionUserFromToken(await signedToken(), {

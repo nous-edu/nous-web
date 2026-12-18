@@ -1,8 +1,10 @@
-import { jwtVerify } from "jose";
 import { env } from "../config/env";
 import { serverEnv } from "../config/serverEnv";
 import type { SessionUser } from "../../types/api";
-import { getSessionUserFromToken } from "./jwt";
+import {
+  getSessionUserFromToken,
+  getVerifiedSessionUserFromToken,
+} from "./jwt";
 
 interface SessionVerificationOptions {
   jwtSecret?: string | null;
@@ -27,12 +29,5 @@ export async function verifySessionUserFromToken(
     options.jwtSecret === undefined ? serverEnv.jwtSecret : options.jwtSecret;
   if (!jwtSecret) return null;
 
-  try {
-    await jwtVerify(token, new TextEncoder().encode(jwtSecret), {
-      algorithms: ["HS256"],
-    });
-    return getSessionUserFromToken(token);
-  } catch {
-    return null;
-  }
+  return getVerifiedSessionUserFromToken(token, jwtSecret);
 }

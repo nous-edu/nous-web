@@ -1,6 +1,8 @@
 import { httpClient, isApiError } from "@/shared/api/httpClient";
+import { env } from "@/shared/config/env";
 import type { SessionUser } from "@/types/api";
 import type {
+  AuthRequestOptions,
   AuthSessionResult,
   BackendErrorPayload,
   LoginPayload,
@@ -8,6 +10,11 @@ import type {
   RegisterUniversityPayload,
   RegisterUniversityResponse,
 } from "./types";
+import {
+  mockLogin,
+  mockRegisterStudent,
+  mockRegisterUniversity,
+} from "./mocks/authMocks";
 
 /**
  * Error normalizado para respuestas fallidas del backend (ProblemDetails o { error, message }).
@@ -91,6 +98,9 @@ export function parseAuthBackendError(
  */
 export async function login(payload: LoginPayload): Promise<AuthSessionResult> {
   try {
+    if (env.useMocks) {
+      return await mockLogin(payload);
+    }
     return await httpClient.post<AuthSessionResult>(
       "/api/auth/login",
       payload,
@@ -109,8 +119,12 @@ export async function login(payload: LoginPayload): Promise<AuthSessionResult> {
  */
 export async function registerStudent(
   payload: RegisterStudentPayload,
+  _options: AuthRequestOptions = {},
 ): Promise<AuthSessionResult> {
   try {
+    if (env.useMocks) {
+      return await mockRegisterStudent(payload, _options);
+    }
     return await httpClient.post<AuthSessionResult>(
       "/api/auth/register",
       payload,
@@ -129,8 +143,12 @@ export async function registerStudent(
  */
 export async function registerUniversity(
   payload: RegisterUniversityPayload,
+  _options: AuthRequestOptions = {},
 ): Promise<RegisterUniversityResponse> {
   try {
+    if (env.useMocks) {
+      return await mockRegisterUniversity(payload, _options);
+    }
     return await httpClient.post<RegisterUniversityResponse>(
       "/api/auth/register-university",
       payload,

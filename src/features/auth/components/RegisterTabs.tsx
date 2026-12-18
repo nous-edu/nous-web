@@ -14,16 +14,22 @@ const REGISTER_TABS: TabItem[] = [
 
 interface RegisterTabsProps {
   initialTab?: RegistrationRoleTab;
+  embedded?: boolean;
+  onSwitchToLogin?: () => void;
 }
 
 /**
  * Contenedor con pestañas para alternar entre registro de estudiante y de universidad.
  */
-export function RegisterTabs({ initialTab = "estudiante" }: RegisterTabsProps) {
+export function RegisterTabs({
+  initialTab = "estudiante",
+  embedded = false,
+  onSwitchToLogin,
+}: RegisterTabsProps) {
   const [activeTab, setActiveTab] = useState<RegistrationRoleTab>(initialTab);
 
-  return (
-    <Card padding="lg" className="space-y-6">
+  const body = (
+    <div className="space-y-4">
       <Tabs
         items={REGISTER_TABS}
         activeId={activeTab}
@@ -31,10 +37,16 @@ export function RegisterTabs({ initialTab = "estudiante" }: RegisterTabsProps) {
       />
 
       {activeTab === "estudiante" ? (
-        <RegisterStudentForm />
+        <RegisterStudentForm onSwitchToLogin={onSwitchToLogin} />
       ) : (
         <RegisterUniversityForm />
       )}
-    </Card>
+    </div>
   );
+
+  if (embedded) {
+    return body;
+  }
+
+  return <Card padding="lg">{body}</Card>;
 }

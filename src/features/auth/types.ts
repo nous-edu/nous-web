@@ -32,6 +32,10 @@ export interface AuthSessionResult {
   expiresAt?: string;
 }
 
+export interface AuthRequestOptions {
+  idempotencyKey?: string;
+}
+
 export interface UniversitySummary {
   id: string;
   ownerUserId: string;
@@ -56,6 +60,11 @@ export interface RegisterStudentPayload {
   city: string;
   password: string;
   confirmPassword: string;
+  acceptTerms: boolean;
+}
+
+export interface AuthRequestOptions {
+  idempotencyKey?: string;
 }
 
 export interface RegisterUniversityPayload {

@@ -11,5 +11,6 @@ export { Footer } from "./Footer";
 export { Input, type InputProps } from "./Input";
 export { NousLogo, type NousLogoProps } from "./Logo";
 export { Navbar } from "./Navbar";
+export { NousOrbitalMark, type NousOrbitalMarkProps } from "./OrbitalMark";
 export { Select, type SelectOption, type SelectProps } from "./Select";
 export { Tabs, type TabItem, type TabsProps } from "./Tabs";

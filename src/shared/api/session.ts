@@ -3,10 +3,12 @@ import { env } from "../config/env";
 import type { SessionUser } from "../../types/api";
 import { http, type HttpRequestOptions } from "./httpClient";
 import {
+  getVerifiedSessionUserFromToken,
   getSessionUserFromToken,
   getTokenMaxAgeSeconds,
   SESSION_COOKIE_NAME,
 } from "./jwt";
+import { serverEnv } from "../config/serverEnv";
 
 export interface SessionCookieOptions {
   httpOnly: true;
@@ -40,7 +42,10 @@ export async function getSessionToken(): Promise<string | null> {
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   if (!token) return null;
 
-  const user = getSessionUserFromToken(token);
+  const user =
+    env.useMocks && !env.isProduction
+      ? getSessionUserFromToken(token)
+      : await getVerifiedSessionUserFromToken(token, serverEnv.jwtSecret);
   if (!user) return null;
 
   return token;
@@ -52,7 +57,10 @@ export async function getSessionToken(): Promise<string | null> {
 export async function getSession(): Promise<SessionUser | null> {
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
-  return getSessionUserFromToken(token);
+  if (!token) return null;
+  return env.useMocks && !env.isProduction
+    ? getSessionUserFromToken(token)
+    : getVerifiedSessionUserFromToken(token, serverEnv.jwtSecret);
 }
 
 /**

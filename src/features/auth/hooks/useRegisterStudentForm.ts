@@ -12,6 +12,7 @@ const INITIAL_VALUES: RegisterStudentPayload = {
   city: "Medellín",
   password: "",
   confirmPassword: "",
+  acceptTerms: false,
 };
 
 /**
@@ -23,7 +24,7 @@ export function useRegisterStudentForm() {
   const form = useValidatedAuthForm<RegisterStudentPayload, AuthSessionResult>({
     initialValues: INITIAL_VALUES,
     validate: validateRegisterStudent,
-    submitRequest: registerStudent,
+    submitRequest: (values, options) => registerStudent(values, options),
     fallbackErrorMessage: "Ocurrió un error inesperado al crear tu cuenta.",
     onSuccess: () => {
       router.refresh();

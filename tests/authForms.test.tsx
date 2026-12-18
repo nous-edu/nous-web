@@ -70,10 +70,13 @@ describe("formularios de autenticación", () => {
     expect(
       await screen.findByText("¡Bienvenido, Ana Pérez!"),
     ).toBeInTheDocument();
-    expect(login).toHaveBeenCalledWith({
-      email: "ana@example.com",
-      password: "secreto123",
-    });
+    expect(login).toHaveBeenCalledWith(
+      {
+        email: "ana@example.com",
+        password: "secreto123",
+      },
+      expect.any(Object),
+    );
     expect(router.push).toHaveBeenCalledWith("/");
   });
 
@@ -90,7 +93,7 @@ describe("formularios de autenticación", () => {
       "otra12345",
     );
     await userEvent.click(
-      screen.getByRole("button", { name: "Crear cuenta de estudiante" }),
+      screen.getByRole("button", { name: "Crear mi cuenta" }),
     );
 
     expect(
@@ -112,8 +115,9 @@ describe("formularios de autenticación", () => {
       screen.getByLabelText("Confirmar contraseña"),
       "secreto123",
     );
+    await userEvent.click(screen.getByRole("checkbox"));
     await userEvent.click(
-      screen.getByRole("button", { name: "Crear cuenta de estudiante" }),
+      screen.getByRole("button", { name: "Crear mi cuenta" }),
     );
 
     expect(

@@ -1,3 +1,4 @@
+import { jwtVerify } from "jose";
 import type { SessionUser, UserRole } from "../../types/api";
 
 export const SESSION_COOKIE_NAME = "nous_session";
@@ -124,6 +125,64 @@ export function decodeJwtPayload(token: string): JwtClaims | null {
   } catch {
     return null;
   }
+}
+
+export async function verifyJwtPayload(
+  token: string,
+  jwtSecret: string,
+): Promise<JwtClaims | null> {
+  if (!token || !jwtSecret) {
+    return null;
+  }
+
+  try {
+    const { payload } = await jwtVerify(
+      token,
+      new TextEncoder().encode(jwtSecret),
+      { algorithms: ["HS256"] },
+    );
+    return payload as JwtClaims;
+  } catch {
+    return null;
+  }
+}
+
+function getSessionUserFromClaims(claims: JwtClaims): SessionUser | null {
+  const id = readStringClaim(claims, CLAIM_SUB_ALIASES);
+  const email = readStringClaim(claims, CLAIM_EMAIL_ALIASES);
+  const role = readRoleClaim(claims);
+
+  if (!id || !email || !role) {
+    return null;
+  }
+
+  const fullName = readStringClaim(claims, CLAIM_NAME_ALIASES) ?? email;
+  const city = typeof claims.city === "string" ? claims.city : undefined;
+
+  return {
+    id,
+    email,
+    fullName,
+    role,
+    ...(city ? { city } : {}),
+  };
+}
+
+export async function getVerifiedSessionUserFromToken(
+  token: string | null | undefined,
+  jwtSecret: string | null | undefined,
+  nowSeconds = Math.floor(Date.now() / 1000),
+): Promise<SessionUser | null> {
+  if (!token || !jwtSecret) {
+    return null;
+  }
+
+  const claims = await verifyJwtPayload(token, jwtSecret);
+  if (!claims || isTokenExpired(claims, nowSeconds)) {
+    return null;
+  }
+
+  return getSessionUserFromClaims(claims);
 }
 
 /**

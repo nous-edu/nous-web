@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { WelcomeOrbSplash } from "@/features/auth";
 import { Avatar, Badge, Button, Card, Input, Select } from "@/shared/ui";
 
 const CIUDADES_EJEMPLO = [
@@ -12,9 +13,7 @@ const CIUDADES_EJEMPLO = [
   { label: "Cartagena", value: "Cartagena" },
   { label: "Santa Marta", value: "Santa Marta" },
   { label: "Montería", value: " Montería" },
-  { label: "Cúcuta", value: "Cúcuta"},
-
-
+  { label: "Cúcuta", value: "Cúcuta" },
 ];
 
 const FILTROS_RAPIDOS = [
@@ -31,6 +30,7 @@ const FILTROS_RAPIDOS = [
 export default function HomePage() {
   return (
     <>
+      <WelcomeOrbSplash />
       <section className="border-b border-border-subtle bg-mint-50 py-12 sm:py-16">
         <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
           <h1 className="mx-auto max-w-2xl text-3xl font-bold tracking-tight text-navy-900 sm:text-4xl">

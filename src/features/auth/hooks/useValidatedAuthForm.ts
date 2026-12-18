@@ -1,19 +1,25 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useRef, useState } from "react";
 import { AuthApiError } from "../api";
+import { generateIdempotencyKey } from "../idempotency";
+import type { AuthRequestOptions } from "../types";
 import type { FieldErrors, ValidationResult } from "../validation";
 
 interface UseValidatedAuthFormOptions<TValues, TResponse> {
   initialValues: TValues;
   validate: (values: TValues) => ValidationResult<TValues>;
-  submitRequest: (values: TValues) => Promise<TResponse>;
+  submitRequest: (
+    values: TValues,
+    options: AuthRequestOptions,
+  ) => Promise<TResponse>;
   fallbackErrorMessage: string;
   onSuccess?: (response: TResponse) => void;
 }
 
 /**
- * Hook base reutilizable para formularios de autenticación con validación cliente y errores del backend.
+ * Hook base reutilizable para formularios de autenticación con validación,
+ * bloqueo anti-doble envío y llave de idempotencia por intento.
  */
 export function useValidatedAuthForm<TValues extends object, TResponse>({
   initialValues,
@@ -27,9 +33,12 @@ export function useValidatedAuthForm<TValues extends object, TResponse>({
   const [backendError, setBackendError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [result, setResult] = useState<TResponse | null>(null);
+  const inFlightRef = useRef(false);
+  const idempotencyKeyRef = useRef<string>(generateIdempotencyKey());
 
   function updateField<K extends keyof TValues>(field: K, value: TValues[K]) {
     setValues((prev) => ({ ...prev, [field]: value }));
+    idempotencyKeyRef.current = generateIdempotencyKey();
     if (fieldErrors[field]) {
       setFieldErrors((prev) => ({ ...prev, [field]: undefined }));
     }
@@ -38,6 +47,10 @@ export function useValidatedAuthForm<TValues extends object, TResponse>({
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (inFlightRef.current || result !== null) {
+      return;
+    }
+
     setBackendError(null);
 
     const validation = validate(values);
@@ -46,9 +59,12 @@ export function useValidatedAuthForm<TValues extends object, TResponse>({
       return;
     }
 
+    inFlightRef.current = true;
     setIsSubmitting(true);
     try {
-      const response = await submitRequest(values);
+      const response = await submitRequest(values, {
+        idempotencyKey: idempotencyKeyRef.current,
+      });
       setResult(response);
       onSuccess?.(response);
     } catch (error) {
@@ -61,6 +77,7 @@ export function useValidatedAuthForm<TValues extends object, TResponse>({
         setBackendError(fallbackErrorMessage);
       }
     } finally {
+      inFlightRef.current = false;
       setIsSubmitting(false);
     }
   }

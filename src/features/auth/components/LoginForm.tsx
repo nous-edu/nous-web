@@ -8,12 +8,16 @@ import { AuthErrorBanner } from "./AuthErrorBanner";
 
 interface LoginFormProps {
   redirectTo?: string;
+  embedded?: boolean;
+  onSwitchToRegister?: () => void;
 }
 
 /**
  * Formulario de inicio de sesión para estudiantes, universidades y administradores.
  */
-export function LoginForm({ redirectTo }: LoginFormProps) {
+export function LoginForm({
+  redirectTo,
+}: LoginFormProps) {
   const {
     values,
     fieldErrors,
