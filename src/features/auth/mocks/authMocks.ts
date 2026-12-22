@@ -15,6 +15,20 @@ function delay(ms: number): Promise<void> {
 }
 
 /**
+ * Genera un nombre legible a partir del correo cuando no existe un registro previo en memoria.
+ */
+function formatDisplayNameFromEmail(email: string): string {
+  const localPart = email.split("@")[0] ?? "";
+  const words = localPart
+    .split(/[._+-]+/)
+    .map((segment) => segment.replace(/\d+/g, "").trim())
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase());
+
+  return words.length > 0 ? words.join(" ") : "Usuario";
+}
+
+/**
  * Simula POST /api/auth/login mientras se integra el cliente HTTP (#6) y nous-api-core#6.
  * Usa `error@nous.edu.co` para probar la respuesta de error del backend.
  */
@@ -32,6 +46,15 @@ export async function mockLogin(payload: LoginPayload): Promise<LoginResponse> {
     throw backendError;
   }
 
+  const registeredUser = registrationIdempotencyStore.findUserByEmail(email);
+
+  if (registeredUser) {
+    return {
+      token: "mock-jwt-hs256-session",
+      user: registeredUser,
+    };
+  }
+
   const isUniversity = email.includes("universidad") || email.includes(".edu");
 
   return {
@@ -39,7 +62,7 @@ export async function mockLogin(payload: LoginPayload): Promise<LoginResponse> {
     user: {
       id: "8d3a9c12-4b78-4c1a-9f11-0f45e12a9011",
       email,
-      fullName: isUniversity ? "María Camila Orozco" : "Valentina Mejía",
+      fullName: formatDisplayNameFromEmail(email),
       role: isUniversity ? "University" : "Student",
       city: "Medellín",
       createdAt: "2026-12-15T18:00:00Z",
