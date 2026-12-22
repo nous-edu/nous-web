@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { beforeEach, describe, it } from "node:test";
 import {
   AuthApiError,
+  login,
   registerStudent,
   registerUniversity,
 } from "../src/features/auth/api";
@@ -123,5 +124,46 @@ describe("auth idempotency & SQL injection defense", () => {
     assert.ok(xssUni.errors.fullName);
     assert.ok(xssUni.errors.name);
     assert.ok(xssUni.errors.website);
+  });
+
+  it("muestra el nombre real registrado al iniciar sesión", async () => {
+    const email = "jhonatanrodriguezvanegas@gmail.com";
+    await registerStudent(
+      {
+        fullName: "Jhonatan Rodríguez Vanegas",
+        email,
+        city: "Medellín",
+        password: "Password123!",
+        confirmPassword: "Password123!",
+        acceptTerms: true,
+      },
+      { idempotencyKey: "key-jhonatan-1" },
+    );
+
+    const session = await login({
+      email,
+      password: "Password123!",
+    });
+
+    assert.equal(session.user.fullName, "Jhonatan Rodríguez Vanegas");
+    assert.equal(session.user.email, email);
+    assert.equal(session.user.role, "Student");
+  });
+
+  it("deriva el nombre desde el correo si no existe registro previo", async () => {
+    const session = await login({
+      email: "jhonatan.rodriguez@gmail.com",
+      password: "Password123!",
+    });
+
+    assert.equal(session.user.fullName, "Jhonatan Rodriguez");
+    assert.notEqual(session.user.fullName, "Valentina Mejía");
+
+    const numericSession = await login({
+      email: "123456@gmail.com",
+      password: "Password123!",
+    });
+
+    assert.equal(numericSession.user.fullName, "Usuario");
   });
 });
