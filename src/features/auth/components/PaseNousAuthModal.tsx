@@ -11,6 +11,7 @@ export type AuthModalMode = "login" | "register";
 interface PaseNousAuthModalProps {
   initialMode?: AuthModalMode;
   initialRoleTab?: RegistrationRoleTab;
+  redirectTo?: string;
 }
 
 const BENEFITS = [
@@ -79,6 +80,7 @@ const BENEFITS = [
 export function PaseNousAuthModal({
   initialMode = "login",
   initialRoleTab = "estudiante",
+  redirectTo,
 }: PaseNousAuthModalProps) {
   const [mode, setMode] = useState<AuthModalMode>(initialMode);
 
@@ -186,6 +188,7 @@ export function PaseNousAuthModal({
           {mode === "login" ? (
             <LoginForm
               embedded
+              redirectTo={redirectTo}
               onSwitchToRegister={() => setMode("register")}
             />
           ) : (
