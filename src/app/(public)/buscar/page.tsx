@@ -1,57 +1,81 @@
+import { Suspense } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
-import { Card, Button } from "@/shared/ui";
-import { getCareerBySlug } from "@/features/search";
+import { Badge, Button, Card } from "@/shared/ui";
+import {
+  getCareerBySlug,
+  parseProgramFilters,
+  SearchResultsView,
+  slugifyQuery,
+} from "@/features/search";
+
+export const metadata: Metadata = {
+  title: "Buscar programas",
+  description:
+    "Explora programas universitarios en Colombia con filtros por ciudad, modalidad, tipo, nivel y costo.",
+};
 
 interface BuscarPageProps {
-  searchParams: Promise<{ q?: string; ciudad?: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
+function SearchResultsFallback() {
+  return (
+    <Card className="animate-pulse space-y-4">
+      <div className="h-10 w-full rounded-lg bg-slate-200" />
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        {[0, 1, 2, 3, 4].map((index) => (
+          <div key={index} className="h-10 rounded-lg bg-slate-100" />
+        ))}
+      </div>
+    </Card>
+  );
 }
 
 export default async function BuscarPage({ searchParams }: BuscarPageProps) {
   const params = await searchParams;
-  const query = params.q?.trim() ?? "";
-  const city = params.ciudad?.trim() ?? "";
-  const slug = query
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-  const career = getCareerBySlug(slug);
+  const filters = parseProgramFilters(params);
+  const query = filters.q ?? "";
+  const career = query ? getCareerBySlug(slugifyQuery(query)) : undefined;
 
   return (
-    <section className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
-      <p className="text-sm text-ink-secondary">Resultados de búsqueda</p>
-      <h1 className="mt-1 text-2xl font-bold text-navy-900">
-        {query ? `Carreras para "${query}"` : "Explora carreras"}
-      </h1>
-      {city ? (
-        <p className="mt-2 text-sm text-ink-secondary">Ciudad: {city}</p>
-      ) : null}
+    <section className="mx-auto max-w-6xl space-y-6 px-4 py-10 sm:px-6">
+      <header className="space-y-1">
+        <p className="text-sm font-medium text-mint-600">
+          Catálogo de programas
+        </p>
+        <h1 className="text-2xl font-bold text-navy-900 sm:text-3xl">
+          {query ? `Programas para "${query}"` : "Explora programas"}
+        </h1>
+        <p className="text-sm text-ink-secondary">
+          Compara opciones por ciudad, modalidad, tipo de universidad, nivel y
+          costo por semestre.
+        </p>
+      </header>
 
       {career ? (
-        <Card className="mt-6">
-          <p className="text-xs font-medium text-ink-secondary">
-            {career.knowledgeArea}
-          </p>
-          <h2 className="mt-1 text-lg font-bold text-navy-900">
-            {career.name}
-          </h2>
-          <p className="mt-1 text-sm text-ink-secondary">
-            {career.programsCount} programas disponibles
-          </p>
-          <Link href={`/carreras/${career.slug}`} className="mt-4 inline-block">
-            <Button>Ver carrera</Button>
+        <Card className="flex flex-col gap-3 border-mint-100 bg-mint-50/60 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant="mint">{career.knowledgeArea}</Badge>
+              <span className="text-xs text-ink-secondary">
+                {career.programsCount} programas disponibles en el país
+              </span>
+            </div>
+            <h2 className="text-lg font-bold text-navy-900">{career.name}</h2>
+          </div>
+
+          <Link href={`/carreras/${career.slug}`} className="shrink-0">
+            <Button variant="secondary" size="sm">
+              Ver ficha de la carrera
+            </Button>
           </Link>
         </Card>
-      ) : (
-        <Card className="mt-6">
-          <p className="text-sm text-ink-secondary">
-            {query
-              ? "No encontramos coincidencias exactas para esta búsqueda."
-              : "Escribe una carrera para comenzar tu búsqueda."}
-          </p>
-        </Card>
-      )}
+      ) : null}
+
+      <Suspense fallback={<SearchResultsFallback />}>
+        <SearchResultsView />
+      </Suspense>
     </section>
   );
 }
