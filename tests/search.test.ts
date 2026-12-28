@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "vitest";
 import { searchCareers } from "../src/features/search/api";
 
 test("busca carreras con coincidencias parciales", async () => {

@@ -16,22 +16,11 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const NIT_REGEX = /^[0-9]{7,12}(-[0-9])?$/;
 const CONTROL_CHARS_REGEX = /[\u0000-\u001F\u007F]/g;
 
-/**
- * Detecta patrones típicos de inyección SQL o etiquetas HTML/script en entradas de texto.
- * La protección principal en BD vive en EF Core/JPA parametrizados; esto añade defensa en profundidad.
- */
-const UNSAFE_SQL_OR_SCRIPT_PATTERN =
-  /(<[^>]*>|\/\*|\*\/|--\s|--$|;\s*(?:select|insert|update|delete|drop|alter|create|truncate|exec|union)\b|\bunion\s+(?:all\s+)?select\b|(?:'|"|`)\s*(?:or|and)\s+(?:'?\d+'?\s*=\s*'?\d+'?|true|false))/i;
-
 const ALLOWED_CITIES = new Set(CIUDADES_COLOMBIA.map((item) => item.value));
 const ALLOWED_TYPES = new Set(TIPOS_INSTITUCION.map((item) => item.value));
 
 export function sanitizeTextInput(value: string): string {
   return value.replace(CONTROL_CHARS_REGEX, "").trim();
-}
-
-export function containsUnsafeSqlOrScriptPattern(value: string): boolean {
-  return UNSAFE_SQL_OR_SCRIPT_PATTERN.test(value);
 }
 
 export function sanitizeLoginPayload(payload: LoginPayload): LoginPayload {
@@ -75,14 +64,13 @@ function isValidEmail(email: string): boolean {
   const clean = sanitizeTextInput(email);
   return (
     clean.length <= 254 &&
-    EMAIL_REGEX.test(clean) &&
-    !containsUnsafeSqlOrScriptPattern(clean)
+    EMAIL_REGEX.test(clean)
   );
 }
 
 function isValidHttpUrl(value: string): boolean {
   const clean = sanitizeTextInput(value);
-  if (clean.length > 255 || containsUnsafeSqlOrScriptPattern(clean)) {
+  if (clean.length > 255) {
     return false;
   }
   try {
@@ -166,9 +154,6 @@ export function validateRegisterStudent(
     errors.fullName = "El nombre debe tener al menos 3 caracteres.";
   } else if (fullName.length > 120) {
     errors.fullName = "El nombre no puede superar 120 caracteres.";
-  } else if (containsUnsafeSqlOrScriptPattern(fullName)) {
-    errors.fullName =
-      "El nombre contiene caracteres o secuencias no permitidas.";
   }
 
   if (!email) {
@@ -222,8 +207,6 @@ export function validateRegisterUniversity(
     errors.name = "El nombre de la institución es muy corto.";
   } else if (name.length > 160) {
     errors.name = "El nombre no puede superar 160 caracteres.";
-  } else if (containsUnsafeSqlOrScriptPattern(name)) {
-    errors.name = "El nombre contiene caracteres o secuencias no permitidas.";
   }
 
   if (!nit) {
@@ -248,9 +231,6 @@ export function validateRegisterUniversity(
 
   if (description.length > 600) {
     errors.description = "La descripción no puede superar 600 caracteres.";
-  } else if (description && containsUnsafeSqlOrScriptPattern(description)) {
-    errors.description =
-      "La descripción contiene caracteres o secuencias no permitidas.";
   }
 
   if (!fullName) {
@@ -259,9 +239,6 @@ export function validateRegisterUniversity(
     errors.fullName = "El nombre debe tener al menos 3 caracteres.";
   } else if (fullName.length > 120) {
     errors.fullName = "El nombre no puede superar 120 caracteres.";
-  } else if (containsUnsafeSqlOrScriptPattern(fullName)) {
-    errors.fullName =
-      "El nombre contiene caracteres o secuencias no permitidas.";
   }
 
   if (!email) {

@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
+import { httpClient } from "@/shared/api/httpClient";
+import type { SessionUser } from "@/types/api";
 import { NousLogo } from "./Logo";
 
 const NAV_LINKS = [
@@ -11,12 +13,39 @@ const NAV_LINKS = [
   { label: "Para universidades", href: "/universidad" },
 ];
 
+interface NavbarProps {
+  user?: SessionUser | null;
+}
+
 /**
  * Barra de navegación principal para el portal público de estudiantes.
  */
-export function Navbar() {
+export function Navbar({ user = null }: NavbarProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const [menuAbierto, setMenuAbierto] = useState(false);
+  const [cerrandoSesion, setCerrandoSesion] = useState(false);
+
+  const portalLink =
+    user?.role === "University"
+      ? { label: "Mi universidad", href: "/universidad/dashboard" }
+      : user?.role === "Admin"
+        ? { label: "Panel admin", href: "/admin/dashboard" }
+        : null;
+
+  async function handleLogout() {
+    setCerrandoSesion(true);
+    try {
+      await httpClient.post<{ ok: boolean }>("/api/auth/logout", undefined, {
+        internal: true,
+      });
+    } finally {
+      setCerrandoSesion(false);
+      setMenuAbierto(false);
+      router.push("/login");
+      router.refresh();
+    }
+  }
 
   return (
     <header className="sticky top-0 z-40 border-b border-border-subtle bg-surface-card/95 backdrop-blur-xs">
@@ -75,12 +104,36 @@ export function Navbar() {
             </svg>
           </Link>
 
-          <Link
-            href="/login"
-            className="inline-flex h-10 items-center justify-center rounded-lg bg-navy-900 px-4 text-sm font-medium text-white shadow-xs transition-colors hover:bg-navy-800"
-          >
-            Iniciar sesión
-          </Link>
+          {user ? (
+            <div className="flex items-center gap-2">
+              {portalLink ? (
+                <Link
+                  href={portalLink.href}
+                  className="inline-flex h-10 items-center justify-center rounded-lg bg-mint-100 px-3.5 text-sm font-medium text-navy-900 transition-colors hover:bg-mint-50"
+                >
+                  {portalLink.label}
+                </Link>
+              ) : null}
+              <span className="max-w-36 truncate text-sm font-medium text-navy-900">
+                {user.fullName}
+              </span>
+              <button
+                type="button"
+                onClick={handleLogout}
+                disabled={cerrandoSesion}
+                className="inline-flex h-10 cursor-pointer items-center justify-center rounded-lg border border-border-subtle bg-surface-card px-3.5 text-sm font-medium text-ink-primary transition-colors hover:bg-slate-50 disabled:opacity-50"
+              >
+                {cerrandoSesion ? "Saliendo..." : "Cerrar sesión"}
+              </button>
+            </div>
+          ) : (
+            <Link
+              href="/login"
+              className="inline-flex h-10 items-center justify-center rounded-lg bg-navy-900 px-4 text-sm font-medium text-white shadow-xs transition-colors hover:bg-navy-800"
+            >
+              Iniciar sesión
+            </Link>
+          )}
         </div>
 
         <button
@@ -135,13 +188,37 @@ export function Navbar() {
             >
               Favoritos y comparador
             </Link>
-            <Link
-              href="/login"
-              onClick={() => setMenuAbierto(false)}
-              className="mt-2 inline-flex h-10 items-center justify-center rounded-lg bg-navy-900 px-4 text-sm font-medium text-white"
-            >
-              Iniciar sesión
-            </Link>
+            {user ? (
+              <>
+                {portalLink ? (
+                  <Link
+                    href={portalLink.href}
+                    onClick={() => setMenuAbierto(false)}
+                    className="rounded-lg bg-mint-50 px-3 py-2 text-sm font-medium text-navy-900"
+                  >
+                    {portalLink.label}
+                  </Link>
+                ) : null}
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  disabled={cerrandoSesion}
+                  className="mt-2 inline-flex h-10 cursor-pointer items-center justify-center rounded-lg border border-border-subtle px-4 text-sm font-medium text-navy-900 disabled:opacity-50"
+                >
+                  {cerrandoSesion
+                    ? "Saliendo..."
+                    : `Cerrar sesión (${user.fullName})`}
+                </button>
+              </>
+            ) : (
+              <Link
+                href="/login"
+                onClick={() => setMenuAbierto(false)}
+                className="mt-2 inline-flex h-10 items-center justify-center rounded-lg bg-navy-900 px-4 text-sm font-medium text-white"
+              >
+                Iniciar sesión
+              </Link>
+            )}
           </nav>
         </div>
       ) : null}

@@ -1,23 +1,20 @@
+import { httpClient, isApiError } from "@/shared/api/httpClient";
+import { env } from "@/shared/config/env";
+import type { SessionUser } from "@/types/api";
+import type {
+  AuthRequestOptions,
+  AuthSessionResult,
+  BackendErrorPayload,
+  LoginPayload,
+  RegisterStudentPayload,
+  RegisterUniversityPayload,
+  RegisterUniversityResponse,
+} from "./types";
 import {
   mockLogin,
   mockRegisterStudent,
   mockRegisterUniversity,
 } from "./mocks/authMocks";
-import type {
-  AuthRequestOptions,
-  BackendErrorPayload,
-  LoginPayload,
-  LoginResponse,
-  RegisterStudentPayload,
-  RegisterStudentResponse,
-  RegisterUniversityPayload,
-  RegisterUniversityResponse,
-} from "./types";
-import {
-  sanitizeLoginPayload,
-  sanitizeStudentPayload,
-  sanitizeUniversityPayload,
-} from "./validation";
 
 /**
  * Error normalizado para respuestas fallidas del backend (ProblemDetails o { error, message }).
@@ -49,7 +46,7 @@ function toCamelKey(key: string): string {
 }
 
 /**
- * Convierte errores en formato { error, message } o ProblemDetails a AuthApiError.
+ * Convierte errores de ApiError, { error, message } o ProblemDetails a AuthApiError.
  */
 export function parseAuthBackendError(
   error: unknown,
@@ -57,6 +54,14 @@ export function parseAuthBackendError(
 ): AuthApiError {
   if (error instanceof AuthApiError) {
     return error;
+  }
+
+  if (isApiError(error)) {
+    return new AuthApiError(error.detail ?? error.title ?? fallbackMessage, {
+      status: error.status,
+      code: error.type,
+      fieldErrors: error.fieldErrors,
+    });
   }
 
   if (typeof error === "object" && error !== null) {
@@ -89,12 +94,18 @@ export function parseAuthBackendError(
 }
 
 /**
- * Inicia sesión con correo y contraseña.
- * TODO(#6): reemplazar mockLogin por httpClient.post<LoginResponse>("/api/auth/login").
+ * Inicia sesión con correo y contraseña y guarda el JWT en cookie httpOnly vía BFF.
  */
-export async function login(payload: LoginPayload): Promise<LoginResponse> {
+export async function login(payload: LoginPayload): Promise<AuthSessionResult> {
   try {
-    return await mockLogin(sanitizeLoginPayload(payload));
+    if (env.useMocks) {
+      return await mockLogin(payload);
+    }
+    return await httpClient.post<AuthSessionResult>(
+      "/api/auth/login",
+      payload,
+      { internal: true },
+    );
   } catch (error) {
     throw parseAuthBackendError(
       error,
@@ -104,15 +115,21 @@ export async function login(payload: LoginPayload): Promise<LoginResponse> {
 }
 
 /**
- * Registra una nueva cuenta de estudiante con llave de idempotencia.
- * TODO(#6): reemplazar mockRegisterStudent por httpClient.post<RegisterStudentResponse>("/api/auth/register").
+ * Registra una nueva cuenta de estudiante y guarda el JWT en cookie httpOnly vía BFF.
  */
 export async function registerStudent(
   payload: RegisterStudentPayload,
-  options: AuthRequestOptions = {},
-): Promise<RegisterStudentResponse> {
+  _options: AuthRequestOptions = {},
+): Promise<AuthSessionResult> {
   try {
-    return await mockRegisterStudent(sanitizeStudentPayload(payload), options);
+    if (env.useMocks) {
+      return await mockRegisterStudent(payload, _options);
+    }
+    return await httpClient.post<AuthSessionResult>(
+      "/api/auth/register",
+      payload,
+      { internal: true },
+    );
   } catch (error) {
     throw parseAuthBackendError(
       error,
@@ -122,17 +139,20 @@ export async function registerStudent(
 }
 
 /**
- * Registra una nueva universidad (su estado inicial siempre es Pending) con idempotencia.
- * TODO(#6): reemplazar mockRegisterUniversity por httpClient.post<RegisterUniversityResponse>("/api/auth/register-university").
+ * Registra una nueva universidad (su estado inicial siempre es Pending).
  */
 export async function registerUniversity(
   payload: RegisterUniversityPayload,
-  options: AuthRequestOptions = {},
+  _options: AuthRequestOptions = {},
 ): Promise<RegisterUniversityResponse> {
   try {
-    return await mockRegisterUniversity(
-      sanitizeUniversityPayload(payload),
-      options,
+    if (env.useMocks) {
+      return await mockRegisterUniversity(payload, _options);
+    }
+    return await httpClient.post<RegisterUniversityResponse>(
+      "/api/auth/register-university",
+      payload,
+      { internal: true },
     );
   } catch (error) {
     throw parseAuthBackendError(
@@ -140,4 +160,26 @@ export async function registerUniversity(
       "No fue posible registrar la universidad.",
     );
   }
+}
+
+/**
+ * Cierra la sesión eliminando la cookie httpOnly.
+ */
+export async function logout(): Promise<void> {
+  await httpClient.post<{ ok: boolean }>("/api/auth/logout", undefined, {
+    internal: true,
+  });
+}
+
+/**
+ * Consulta el estado de la sesión actual sin exponer el token JWT al cliente.
+ */
+export async function getCurrentSession(): Promise<{
+  authenticated: boolean;
+  user: SessionUser | null;
+}> {
+  return httpClient.get<{ authenticated: boolean; user: SessionUser | null }>(
+    "/api/auth/session",
+    { internal: true },
+  );
 }

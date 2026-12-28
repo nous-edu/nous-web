@@ -1,3 +1,4 @@
+export { getCurrentSession, logout } from "./api";
 export { LoginForm } from "./components/LoginForm";
 export {
   PaseNousAuthModal,
@@ -12,6 +13,7 @@ export { RegisterUniversityForm } from "./components/RegisterUniversityForm";
 export { WelcomeOrbSplash } from "./components/WelcomeOrbSplash";
 export { resetMockRegistrationStore } from "./idempotency";
 export type {
+  AuthSessionResult,
   AuthRequestOptions,
   AuthUser,
   LoginPayload,
