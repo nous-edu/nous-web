@@ -1,15 +1,12 @@
 "use client";
 
-import { useState } from "react";
 import { Card, Tabs, type TabItem } from "@/shared/ui";
 import { RegisterStudentForm } from "./RegisterStudentForm";
-import { RegisterUniversityForm } from "./RegisterUniversityForm";
 
-export type RegistrationRoleTab = "estudiante" | "universidad";
+export type RegistrationRoleTab = "estudiante";
 
 const REGISTER_TABS: TabItem[] = [
   { id: "estudiante", label: "Soy estudiante" },
-  { id: "universidad", label: "Soy universidad" },
 ];
 
 interface RegisterTabsProps {
@@ -19,28 +16,22 @@ interface RegisterTabsProps {
 }
 
 /**
- * Contenedor con pestañas para alternar entre registro de estudiante y de universidad.
+ * Contenedor de registro exclusivo para estudiantes.
  */
 export function RegisterTabs({
   initialTab = "estudiante",
   embedded = false,
   onSwitchToLogin,
 }: RegisterTabsProps) {
-  const [activeTab, setActiveTab] = useState<RegistrationRoleTab>(initialTab);
-
   const body = (
     <div className="space-y-4">
       <Tabs
         items={REGISTER_TABS}
-        activeId={activeTab}
-        onChange={(id) => setActiveTab(id as RegistrationRoleTab)}
+        activeId={initialTab}
+        onChange={() => undefined}
       />
 
-      {activeTab === "estudiante" ? (
-        <RegisterStudentForm onSwitchToLogin={onSwitchToLogin} />
-      ) : (
-        <RegisterUniversityForm />
-      )}
+      <RegisterStudentForm onSwitchToLogin={onSwitchToLogin} />
     </div>
   );
 

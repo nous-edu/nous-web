@@ -39,6 +39,20 @@ function resolveMockRole(email: string): UserRole {
 }
 
 /**
+ * Genera un nombre legible a partir del correo cuando no existe un registro previo en memoria.
+ */
+function formatDisplayNameFromEmail(email: string): string {
+  const localPart = email.split("@")[0] ?? "";
+  const words = localPart
+    .split(/[._+-]+/)
+    .map((segment) => segment.replace(/\d+/g, "").trim())
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase());
+
+  return words.length > 0 ? words.join(" ") : "Usuario";
+}
+
+/**
  * Simula POST /api/auth/login cuando NEXT_PUBLIC_USE_MOCKS=true.
  * Usa `error@nous.edu.co` para probar error 401 y `admin@nous.edu.co` para rol Admin.
  */
@@ -56,15 +70,29 @@ export async function mockLogin(payload: LoginPayload): Promise<LoginResponse> {
     throw backendError;
   }
 
+  const { exp, expiresAt } = buildMockSessionDates();
+  const registeredUser = registrationIdempotencyStore.findUserByEmail(email);
+
+  if (registeredUser) {
+    return {
+      token: createUnsignedJwt({
+        iss: "nous-api-core",
+        sub: registeredUser.id,
+        email: registeredUser.email,
+        fullName: registeredUser.fullName,
+        role: registeredUser.role,
+        city: registeredUser.city,
+        exp,
+      }),
+      expiresAt,
+      user: registeredUser,
+    };
+  }
+
   const role = resolveMockRole(email);
   const fullName =
-    role === "Admin"
-      ? "Administrador Nous"
-      : role === "University"
-        ? "María Camila Orozco"
-        : "Valentina Mejía";
+    role === "Admin" ? "Administrador Nous" : formatDisplayNameFromEmail(email);
   const id = "8d3a9c12-4b78-4c1a-9f11-0f45e12a9011";
-  const { exp, expiresAt } = buildMockSessionDates();
 
   return {
     token: createUnsignedJwt({
@@ -104,7 +132,8 @@ export async function mockRegisterStudent(
       if (email === "duplicado@correo.com") {
         throw {
           title: "Conflicto de registro",
-          detail: "Ya existe una cuenta registrada con este correo electrónico.",
+          detail:
+            "Ya existe una cuenta registrada con este correo electrónico.",
           status: 409,
           errors: { email: ["Este correo electrónico ya está en uso."] },
         } satisfies BackendErrorPayload;

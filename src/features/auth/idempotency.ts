@@ -1,4 +1,5 @@
 import type {
+  AuthUser,
   BackendErrorPayload,
   RegisterStudentResponse,
   RegisterUniversityResponse,
@@ -37,6 +38,7 @@ export class IdempotentRegistrationStore {
   >();
   private readonly registeredEmails = new Set<string>();
   private readonly registeredNits = new Set<string>();
+  private readonly registeredUsers = new Map<string, AuthUser>();
 
   async runStudentRegistration(
     params: { email: string; idempotencyKey?: string },
@@ -76,6 +78,7 @@ export class IdempotentRegistrationStore {
     const promise = (async () => {
       const result = await createFn();
       this.registeredEmails.add(email);
+      this.registeredUsers.set(email, result.user);
       return result;
     })();
 
@@ -143,6 +146,7 @@ export class IdempotentRegistrationStore {
       const result = await createFn();
       this.registeredEmails.add(email);
       this.registeredNits.add(nit);
+      this.registeredUsers.set(email, result.user);
       return result;
     })();
 
@@ -160,11 +164,16 @@ export class IdempotentRegistrationStore {
     }
   }
 
+  findUserByEmail(email: string): AuthUser | undefined {
+    return this.registeredUsers.get(email.trim().toLowerCase());
+  }
+
   reset(): void {
     this.studentByKey.clear();
     this.universityByKey.clear();
     this.registeredEmails.clear();
     this.registeredNits.clear();
+    this.registeredUsers.clear();
   }
 }
 
